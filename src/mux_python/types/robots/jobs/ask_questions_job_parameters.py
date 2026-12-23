@@ -1,0 +1,63 @@
+# File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
+
+from typing import List, Optional
+
+from ...._models import BaseModel
+from .ask_questions_output_steering import AskQuestionsOutputSteering
+
+__all__ = ["AskQuestionsJobParameters", "Question"]
+
+
+class Question(BaseModel):
+    question: str
+    """The question to ask about the video content. Maximum 600 characters."""
+
+    answer_options: Optional[List[str]] = None
+    """Allowed answer values for this question.
+
+    Defaults to ["yes", "no"] when omitted and free_form_reply is not true. Mutually
+    exclusive with free_form_reply. Each option is a short label of at most 150
+    characters.
+    """
+
+    free_form_reply: Optional[bool] = None
+    """
+    When true, the model replies with free-form prose instead of selecting from
+    answer_options. Mutually exclusive with answer_options. Treat the answer as
+    untrusted model output.
+    """
+
+
+class AskQuestionsJobParameters(BaseModel):
+    asset_id: str
+    """The Mux asset ID of the video to analyze."""
+
+    questions: List[Question]
+    """One or more questions to ask about the video, up to 50.
+
+    Each question can either select from answer_options (defaults to yes/no) or, by
+    setting free_form_reply: true, receive a free-form prose answer.
+    """
+
+    language_code: Optional[str] = None
+    """BCP 47 language code of the caption source.
+
+    An explicit language must match a ready source exactly, including case; for
+    example, en does not match en-US. Translation target exclusion and track
+    replacement instead compare base languages case-insensitively. When omitted,
+    automatic selection applies. Uses the first ready subtitle in asset track order
+    without English preference. Audio-only assets with one ready text track lacking
+    subtitle metadata can use that legacy transcript.
+    """
+
+    max_free_form_answer_length: Optional[int] = None
+    """Max character length for free-form answers, between 1 and 1000.
+
+    Ignored unless at least one question sets free_form_reply: true.
+    """
+
+    output_steering: Optional[AskQuestionsOutputSteering] = None
+    """
+    Curated controls that optionally restrict question answering to an asset time
+    range.
+    """

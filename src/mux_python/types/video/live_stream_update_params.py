@@ -1,0 +1,129 @@
+# File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
+
+from __future__ import annotations
+
+from typing_extensions import Literal, TypedDict
+
+from .asset_metadata_param import AssetMetadataParam
+from .live_stream_metadata_param import LiveStreamMetadataParam
+
+__all__ = ["LiveStreamUpdateParams", "NewAssetSettings"]
+
+
+class LiveStreamUpdateParams(TypedDict, total=False):
+    latency_mode: Literal["low", "reduced", "standard"]
+    """
+    Latency is the time from when the streamer transmits a frame of video to when
+    you see it in the player. Set this as an alternative to setting low latency or
+    reduced latency flags.
+    """
+
+    max_continuous_duration: int
+    """
+    The time in seconds a live stream may be continuously active before being
+    disconnected. Defaults to 12 hours.
+    """
+
+    meta: LiveStreamMetadataParam
+    """Customer provided metadata about this live stream.
+
+    Note: This metadata may be publicly available via the video player. Do not
+    include PII or sensitive information.
+    """
+
+    new_asset_settings: NewAssetSettings
+    """
+    Updates the new asset settings to use to generate a new asset for this live
+    stream. Only the `mp4_support`, `master_access`, and `video_quality` settings
+    may be updated.
+    """
+
+    passthrough: str
+    """Arbitrary user-supplied metadata set for the live stream.
+
+    Max 255 characters. In order to clear this value, the field should be included
+    with an empty-string value.
+    """
+
+    reconnect_slate_url: str
+    """
+    The URL of the image file that Mux should download and use as slate media during
+    interruptions of the live stream media. This file will be downloaded each time a
+    new recorded asset is created from the live stream. Set this to a blank string
+    to clear the value so that the default slate media will be used.
+    """
+
+    reconnect_window: float
+    """
+    When live streaming software disconnects from Mux, either intentionally or due
+    to a drop in the network, the Reconnect Window is the time in seconds that Mux
+    should wait for the streaming software to reconnect before considering the live
+    stream finished and completing the recorded asset.
+
+    If not specified directly, Standard Latency streams have a Reconnect Window of
+    60 seconds; Reduced and Low Latency streams have a default of 0 seconds, or no
+    Reconnect Window. For that reason, we suggest specifying a value other than zero
+    for Reduced and Low Latency streams.
+
+    Reduced and Low Latency streams with a Reconnect Window greater than zero will
+    insert slate media into the recorded asset while waiting for the streaming
+    software to reconnect or when there are brief interruptions in the live stream
+    media. When using a Reconnect Window setting higher than 60 seconds with a
+    Standard Latency stream, we highly recommend enabling slate with the
+    `use_slate_for_standard_latency` option.
+    """
+
+    use_slate_for_standard_latency: bool
+    """
+    By default, Standard Latency live streams do not have slate media inserted while
+    waiting for live streaming software to reconnect to Mux. Setting this to true
+    enables slate insertion on a Standard Latency stream.
+    """
+
+
+class NewAssetSettings(TypedDict, total=False):
+    """
+    Updates the new asset settings to use to generate a new asset for this live stream. Only the `mp4_support`, `master_access`, and `video_quality` settings may be updated.
+    """
+
+    master_access: Literal["temporary", "none"]
+    """Add or remove access to the master version of the video."""
+
+    meta: AssetMetadataParam
+    """Customer provided metadata about this asset.
+
+    Note: This metadata may be publicly available via the video player. Do not
+    include PII or sensitive information.
+    """
+
+    mp4_support: Literal["none", "standard", "capped-1080p", "audio-only", "audio-only,capped-1080p"]
+    """Deprecated.
+
+    See the
+    [Static Renditions API](https://www.mux.com/docs/guides/enable-static-mp4-renditions#during-live-stream-creation)
+    for the updated API. Specify what level of support for mp4 playback should be
+    added to new assets generated from this live stream.
+
+    - The `none` option disables MP4 support for new assets. MP4 files will not be
+      produced for an asset generated from this live stream.
+    - The `capped-1080p` option produces a single MP4 file, called
+      `capped-1080p.mp4`, with the video resolution capped at 1080p. This option
+      produces an `audio.m4a` file for an audio-only asset.
+    - The `audio-only` option produces a single M4A file, called `audio.m4a` for a
+      video or an audio-only asset. MP4 generation will error when this option is
+      specified for a video-only asset.
+    - The `audio-only,capped-1080p` option produces both the `audio.m4a` and
+      `capped-1080p.mp4` files. Only the `capped-1080p.mp4` file is produced for a
+      video-only asset, while only the `audio.m4a` file is produced for an
+      audio-only asset.
+    - The `standard`(deprecated) option produces up to three MP4 files with
+      different levels of resolution (`high.mp4`, `medium.mp4`, `low.mp4`, or
+      `audio.m4a` for an audio-only asset).
+    """
+
+    video_quality: Literal["plus", "premium"]
+    """
+    The video quality controls the cost, quality, and available platform features
+    for the asset.
+    [See the video quality guide for more details.](https://docs.mux.com/guides/use-video-quality-levels)
+    """
